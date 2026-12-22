@@ -4,9 +4,12 @@ import { useEffect, useState } from "react";
 import { Compass } from "lucide-react";
 import {
   DEFAULT_WORKLOAD_DRAFT,
+  hasActiveWorkloadDraft,
   loadWorkloadDraft,
   saveWorkloadDraft,
 } from "@/lib/utils";
+import { getTemplateTraffic } from "@/lib/trafficTemplates";
+import AiWorkloadAssistant from "@/components/advisor/AiWorkloadAssistant";
 import WorkloadForm from "@/components/advisor/WorkloadForm";
 import RecommendationResult from "@/components/advisor/RecommendationResult";
 import NewScenarioButton from "@/components/ui/NewScenarioButton";
@@ -14,6 +17,7 @@ import NewScenarioButton from "@/components/ui/NewScenarioButton";
 export default function AdvisorPage() {
   const [formValues, setFormValues] = useState(DEFAULT_WORKLOAD_DRAFT);
   const [recommendation, setRecommendation] = useState(null);
+  const [aiMeta, setAiMeta] = useState(null);
 
   useEffect(() => {
     const savedDraft = loadWorkloadDraft();
@@ -25,6 +29,48 @@ export default function AdvisorPage() {
   function handleFormChange(nextValues) {
     setFormValues(nextValues);
     saveWorkloadDraft(nextValues);
+  }
+
+  function handleApplyAiWorkload(parsedResult) {
+    const w = parsedResult?.workload || {};
+    const trafficPattern = w.trafficPattern || "";
+
+    const nextValues = {
+      ...DEFAULT_WORKLOAD_DRAFT,
+      workloadName: w.workloadName ?? "",
+      applicationType: w.applicationType ?? "",
+      expectedUsers: w.expectedUsers !== null && w.expectedUsers !== undefined ? String(w.expectedUsers) : "",
+      trafficPattern,
+      hourlyTraffic: trafficPattern
+        ? getTemplateTraffic(trafficPattern)
+        : Array(24).fill(""),
+      storageGB: w.storageGB !== null && w.storageGB !== undefined ? String(w.storageGB) : "",
+      transferOutGB: w.transferOutGB !== null && w.transferOutGB !== undefined ? String(w.transferOutGB) : "",
+      osControl: w.osControl ?? "",
+      dataLocation: w.dataLocation ?? "",
+      sharedMultiOrg: w.sharedMultiOrg ?? "",
+    };
+
+    setFormValues(nextValues);
+    saveWorkloadDraft(nextValues);
+    setAiMeta({
+      generatedFields: parsedResult.generatedFields || [],
+      missingFields: parsedResult.missingFields || [],
+      trafficNote: parsedResult.trafficNote || "",
+    });
+  }
+
+  function handleAiFieldEdit(field) {
+    setAiMeta((prev) => {
+      if (!prev) {
+        return null;
+      }
+      return {
+        ...prev,
+        generatedFields: prev.generatedFields.filter((f) => f !== field),
+        missingFields: prev.missingFields.filter((f) => f !== field),
+      };
+    });
   }
 
   function handleGenerate(result) {
@@ -41,6 +87,7 @@ export default function AdvisorPage() {
   function handleResetToNew() {
     setFormValues(DEFAULT_WORKLOAD_DRAFT);
     setRecommendation(null);
+    setAiMeta(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -80,11 +127,20 @@ export default function AdvisorPage() {
           onEdit={handleEditInputs}
         />
       ) : (
-        <WorkloadForm
-          values={formValues}
-          onChange={handleFormChange}
-          onGenerate={handleGenerate}
-        />
+        <>
+          <AiWorkloadAssistant
+            hasExistingValues={hasActiveWorkloadDraft(formValues)}
+            onApplyParsedWorkload={handleApplyAiWorkload}
+          />
+
+          <WorkloadForm
+            values={formValues}
+            onChange={handleFormChange}
+            onGenerate={handleGenerate}
+            aiMeta={aiMeta}
+            onAiFieldEdit={handleAiFieldEdit}
+          />
+        </>
       )}
     </div>
   );

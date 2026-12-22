@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Calculator, Info } from "lucide-react";
 import {
   DEFAULT_WORKLOAD_DRAFT,
+  loadMatchingElasticityDraft,
   loadWorkloadDraft,
   saveWorkloadDraft,
 } from "@/lib/utils";
@@ -11,6 +12,10 @@ import {
   calculateMonthlyCosts,
   validateCostInput,
 } from "@/lib/costCalculator";
+import {
+  generateRecommendation,
+  validateWorkloadInput,
+} from "@/lib/recommendation";
 import WorkloadForm from "@/components/advisor/WorkloadForm";
 import WorkloadSummary from "@/components/estimator/WorkloadSummary";
 import CostComparison from "@/components/estimator/CostComparison";
@@ -19,6 +24,7 @@ import CostBreakdown from "@/components/estimator/CostBreakdown";
 import CalculationInfo from "@/components/estimator/CalculationInfo";
 import SaveScenarioCard from "@/components/estimator/SaveScenarioCard";
 import NewScenarioButton from "@/components/ui/NewScenarioButton";
+import ExportPdfButton from "@/components/ui/ExportPdfButton";
 
 export default function EstimatorPage() {
   const [formValues, setFormValues] = useState(DEFAULT_WORKLOAD_DRAFT);
@@ -88,7 +94,30 @@ export default function EstimatorPage() {
             </div>
           </div>
 
-          <div className="shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {costResult && (
+              <ExportPdfButton
+                label="Export PDF"
+                getReportData={() => {
+                  const advisorCheck = validateWorkloadInput(formValues);
+                  const recommendation = advisorCheck.valid
+                    ? generateRecommendation(formValues)
+                    : null;
+                  const elasticityResult = loadMatchingElasticityDraft(
+                    costResult.workload.hourlyTraffic
+                  );
+                  return {
+                    scenarioName: costResult.workload.workloadName,
+                    workload: formValues,
+                    recommendation,
+                    costEstimate: costResult,
+                    elasticityResult,
+                    generatedAt: new Date().toISOString(),
+                  };
+                }}
+              />
+            )}
+
             <NewScenarioButton
               label="Create New Scenario"
               variant="secondary"

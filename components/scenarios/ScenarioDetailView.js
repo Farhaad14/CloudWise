@@ -18,6 +18,7 @@ import SimulatorStats from "@/components/simulator/SimulatorStats";
 import TrafficChart from "@/components/simulator/TrafficChart";
 import InstanceChart from "@/components/simulator/InstanceChart";
 import HourlyTable from "@/components/simulator/HourlyTable";
+import ExportPdfButton from "@/components/ui/ExportPdfButton";
 
 function formatTimestamp(isoString) {
   if (!isoString) return "Unknown";
@@ -107,13 +108,27 @@ export default function ScenarioDetailView({ scenario }) {
             </div>
           </div>
 
-          <Link
-            href="/scenarios"
-            className="inline-flex w-fit items-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-accent-light/40 hover:bg-accent/20 sm:text-sm"
-          >
-            <ArrowLeft className="h-4 w-4 text-accent-light" />
-            <span>Back to Scenarios</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <ExportPdfButton
+              label="Export PDF"
+              getReportData={() => ({
+                scenarioName: scenario.name,
+                workload,
+                recommendation,
+                costEstimate,
+                elasticityResult,
+                generatedAt: new Date().toISOString(),
+              })}
+            />
+
+            <Link
+              href="/scenarios"
+              className="inline-flex w-fit items-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:border-accent-light/40 hover:bg-accent/20 sm:text-sm"
+            >
+              <ArrowLeft className="h-4 w-4 text-accent-light" />
+              <span>Back to Scenarios</span>
+            </Link>
+          </div>
         </div>
       </section>
 

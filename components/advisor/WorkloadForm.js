@@ -39,12 +39,35 @@ const DATA_LOCATIONS = [
   },
 ];
 
+function FieldStatusBadge({ field, aiMeta }) {
+  if (!aiMeta) {
+    return null;
+  }
+  if (aiMeta.generatedFields?.includes(field)) {
+    return (
+      <span className="ml-2 inline-flex items-center rounded-full border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] font-medium text-foreground">
+        AI generated
+      </span>
+    );
+  }
+  if (aiMeta.missingFields?.includes(field)) {
+    return (
+      <span className="ml-2 inline-flex items-center rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-200">
+        Needs input
+      </span>
+    );
+  }
+  return null;
+}
+
 export default function WorkloadForm({
   values,
   onChange,
   onGenerate,
   mode = "advisor",
   submitLabel,
+  aiMeta = null,
+  onAiFieldEdit,
 }) {
   const [errors, setErrors] = useState({});
   const isAdvisorMode = mode === "advisor";
@@ -52,11 +75,19 @@ export default function WorkloadForm({
     submitLabel ||
     (isAdvisorMode ? "Generate Recommendation" : "Calculate Costs");
 
+  function isMissingField(field) {
+    return Boolean(aiMeta?.missingFields?.includes(field));
+  }
+
   function updateField(field, value) {
     onChange({
       ...values,
       [field]: value,
     });
+
+    if (onAiFieldEdit) {
+      onAiFieldEdit(field);
+    }
 
     if (errors[field]) {
       setErrors((prev) => {
@@ -73,6 +104,10 @@ export default function WorkloadForm({
       trafficPattern: patternId,
       hourlyTraffic: getTemplateTraffic(patternId),
     });
+
+    if (onAiFieldEdit) {
+      onAiFieldEdit("trafficPattern");
+    }
 
     if (errors.hourlyTraffic) {
       setErrors((prev) => {
@@ -91,6 +126,10 @@ export default function WorkloadForm({
       hourlyTraffic: updated,
     });
 
+    if (onAiFieldEdit) {
+      onAiFieldEdit("trafficPattern");
+    }
+
     if (errors.hourlyTraffic) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -105,6 +144,10 @@ export default function WorkloadForm({
       ...values,
       hourlyTraffic: nextTraffic,
     });
+
+    if (onAiFieldEdit) {
+      onAiFieldEdit("trafficPattern");
+    }
 
     if (errors.hourlyTraffic) {
       setErrors((prev) => {
@@ -139,6 +182,19 @@ export default function WorkloadForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
+      {aiMeta && (
+        <div className="rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs leading-relaxed text-foreground/90 sm:text-sm">
+          <p className="font-semibold text-foreground">Review your details</p>
+          <p className="mt-0.5 text-xs text-muted">
+            Fields marked <span className="text-foreground">AI generated</span>{" "}
+            were filled from your description. Fields marked{" "}
+            <span className="text-amber-200">Needs input</span> still require
+            your choice. You can edit any field before clicking{" "}
+            {resolvedSubmitLabel}.
+          </p>
+        </div>
+      )}
+
       {hasErrors && (
         <div
           role="alert"
@@ -164,9 +220,10 @@ export default function WorkloadForm({
           <div className="sm:col-span-2">
             <label
               htmlFor="workloadName"
-              className="block text-sm font-medium text-foreground"
+              className="flex flex-wrap items-center text-sm font-medium text-foreground"
             >
-              Workload Name
+              <span>Workload Name</span>
+              <FieldStatusBadge field="workloadName" aiMeta={aiMeta} />
             </label>
             <input
               id="workloadName"
@@ -174,7 +231,12 @@ export default function WorkloadForm({
               value={values.workloadName}
               onChange={(e) => updateField("workloadName", e.target.value)}
               placeholder="College ERP"
-              className="mt-1.5 w-full rounded-lg border border-border bg-background/70 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/60 focus:border-accent-light focus:outline-none"
+              className={cn(
+                "mt-1.5 w-full rounded-lg border bg-background/70 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/60 focus:border-accent-light focus:outline-none",
+                isMissingField("workloadName")
+                  ? "border-amber-400/50"
+                  : "border-border"
+              )}
             />
             {errors.workloadName && (
               <p className="mt-1.5 text-xs text-rose-400">
@@ -184,8 +246,9 @@ export default function WorkloadForm({
           </div>
 
           <div className="sm:col-span-2">
-            <span className="block text-sm font-medium text-foreground">
-              Application Type
+            <span className="flex flex-wrap items-center text-sm font-medium text-foreground">
+              <span>Application Type</span>
+              <FieldStatusBadge field="applicationType" aiMeta={aiMeta} />
             </span>
             <div className="mt-2 grid gap-3 sm:grid-cols-2">
               {APPLICATION_TYPES.map((type) => {
@@ -230,9 +293,10 @@ export default function WorkloadForm({
           <div>
             <label
               htmlFor="expectedUsers"
-              className="block text-sm font-medium text-foreground"
+              className="flex flex-wrap items-center text-sm font-medium text-foreground"
             >
-              Expected Users
+              <span>Number of users</span>
+              <FieldStatusBadge field="expectedUsers" aiMeta={aiMeta} />
             </label>
             <input
               id="expectedUsers"
@@ -242,7 +306,12 @@ export default function WorkloadForm({
               value={values.expectedUsers}
               onChange={(e) => updateField("expectedUsers", e.target.value)}
               placeholder="500"
-              className="mt-1.5 w-full rounded-lg border border-border bg-background/70 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/60 focus:border-accent-light focus:outline-none"
+              className={cn(
+                "mt-1.5 w-full rounded-lg border bg-background/70 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/60 focus:border-accent-light focus:outline-none",
+                isMissingField("expectedUsers")
+                  ? "border-amber-400/50"
+                  : "border-border"
+              )}
             />
             {errors.expectedUsers && (
               <p className="mt-1.5 text-xs text-rose-400">
@@ -255,12 +324,25 @@ export default function WorkloadForm({
 
       {/* Section 2: Traffic Requirements */}
       <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
-        <h2 className="text-base font-semibold text-foreground">
-          2. Traffic Requirements
+        <h2 className="flex flex-wrap items-center text-base font-semibold text-foreground">
+          <span>2. Traffic Requirements</span>
+          <FieldStatusBadge field="trafficPattern" aiMeta={aiMeta} />
         </h2>
         <p className="mt-1 text-xs text-muted">
           Specify expected hourly requests per second across a 24-hour day.
         </p>
+        {aiMeta?.trafficNote && (
+          <p
+            className={cn(
+              "mt-2 rounded-lg border px-3 py-2 text-xs",
+              isMissingField("trafficPattern")
+                ? "border-amber-400/40 bg-amber-500/10 text-amber-100"
+                : "border-white/15 bg-white/5 text-foreground/85"
+            )}
+          >
+            {aiMeta.trafficNote}
+          </p>
+        )}
 
         <div className="mt-5">
           <TrafficInput
@@ -288,9 +370,10 @@ export default function WorkloadForm({
           <div>
             <label
               htmlFor="storageGB"
-              className="block text-sm font-medium text-foreground"
+              className="flex flex-wrap items-center text-sm font-medium text-foreground"
             >
-              Storage Required (GB)
+              <span>Storage needed (GB)</span>
+              <FieldStatusBadge field="storageGB" aiMeta={aiMeta} />
             </label>
             <input
               id="storageGB"
@@ -300,7 +383,12 @@ export default function WorkloadForm({
               value={values.storageGB}
               onChange={(e) => updateField("storageGB", e.target.value)}
               placeholder="100"
-              className="mt-1.5 w-full rounded-lg border border-border bg-background/70 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/60 focus:border-accent-light focus:outline-none"
+              className={cn(
+                "mt-1.5 w-full rounded-lg border bg-background/70 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/60 focus:border-accent-light focus:outline-none",
+                isMissingField("storageGB")
+                  ? "border-amber-400/50"
+                  : "border-border"
+              )}
             />
             {errors.storageGB && (
               <p className="mt-1.5 text-xs text-rose-400">
@@ -312,9 +400,10 @@ export default function WorkloadForm({
           <div>
             <label
               htmlFor="transferOutGB"
-              className="block text-sm font-medium text-foreground"
+              className="flex flex-wrap items-center text-sm font-medium text-foreground"
             >
-              Monthly Data Transfer Out (GB)
+              <span>Monthly data usage (GB)</span>
+              <FieldStatusBadge field="transferOutGB" aiMeta={aiMeta} />
             </label>
             <input
               id="transferOutGB"
@@ -324,7 +413,12 @@ export default function WorkloadForm({
               value={values.transferOutGB}
               onChange={(e) => updateField("transferOutGB", e.target.value)}
               placeholder="250"
-              className="mt-1.5 w-full rounded-lg border border-border bg-background/70 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/60 focus:border-accent-light focus:outline-none"
+              className={cn(
+                "mt-1.5 w-full rounded-lg border bg-background/70 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/60 focus:border-accent-light focus:outline-none",
+                isMissingField("transferOutGB")
+                  ? "border-amber-400/50"
+                  : "border-border"
+              )}
             />
             {errors.transferOutGB && (
               <p className="mt-1.5 text-xs text-rose-400">
@@ -334,8 +428,9 @@ export default function WorkloadForm({
           </div>
 
           <div className="sm:col-span-2">
-            <span className="block text-sm font-medium text-foreground">
-              Do you require operating system-level control?
+            <span className="flex flex-wrap items-center text-sm font-medium text-foreground">
+              <span>Do you need control over the operating system?</span>
+              <FieldStatusBadge field="osControl" aiMeta={aiMeta} />
             </span>
             <div className="mt-2 grid gap-3 sm:grid-cols-2">
               {[
@@ -388,8 +483,9 @@ export default function WorkloadForm({
 
           <div className="mt-5 space-y-5">
             <div>
-              <span className="block text-sm font-medium text-foreground">
-                Where must your data be stored?
+              <span className="flex flex-wrap items-center text-sm font-medium text-foreground">
+                <span>Should data stay on campus?</span>
+                <FieldStatusBadge field="dataLocation" aiMeta={aiMeta} />
               </span>
               <div className="mt-2 space-y-2.5">
                 {DATA_LOCATIONS.map((option) => {
@@ -427,9 +523,12 @@ export default function WorkloadForm({
             </div>
 
             <div>
-              <span className="block text-sm font-medium text-foreground">
-                Is the infrastructure shared by multiple organisations with
-                common requirements?
+              <span className="flex flex-wrap items-center text-sm font-medium text-foreground">
+                <span>
+                  Is the infrastructure shared by multiple organisations with
+                  common requirements?
+                </span>
+                <FieldStatusBadge field="sharedMultiOrg" aiMeta={aiMeta} />
               </span>
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 {[

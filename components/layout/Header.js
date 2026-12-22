@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, Menu, X } from "lucide-react";
@@ -34,9 +34,41 @@ function getActiveLabel(pathname) {
 export default function Header() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const lastScrollYRef = useRef(0);
+
+  useEffect(() => {
+    setIsVisible(true);
+    lastScrollYRef.current = window.scrollY;
+  }, [pathname]);
+
+  useEffect(() => {
+    function handleScroll() {
+      const currentScrollY = Math.max(0, window.scrollY);
+      const lastScrollY = lastScrollYRef.current;
+
+      if (currentScrollY <= 20) {
+        setIsVisible(true);
+      } else if (currentScrollY > lastScrollY + 4 && !mobileMenuOpen) {
+        setIsVisible(false);
+      } else if (currentScrollY < lastScrollY - 2) {
+        setIsVisible(true);
+      }
+
+      lastScrollYRef.current = currentScrollY;
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [mobileMenuOpen]);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex flex-col items-center bg-transparent px-4 pt-5 sm:px-6">
+    <header
+      className={cn(
+        "pointer-events-none fixed inset-x-0 top-0 z-40 flex flex-col items-center bg-transparent px-4 pt-5 transition-transform duration-300 ease-out sm:px-6",
+        isVisible || mobileMenuOpen ? "translate-y-0" : "-translate-y-full"
+      )}
+    >
       {/* Desktop single floating liquid glass capsule (no logo) */}
       <nav
         aria-label="Primary Navigation"
