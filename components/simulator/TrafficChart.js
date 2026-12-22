@@ -68,14 +68,14 @@ export default function TrafficChart({ hourlyResults }) {
               />
               <XAxis
                 dataKey="hour"
-                stroke="#A6A9C5"
-                tick={{ fill: "#A6A9C5", fontSize: 11 }}
+                stroke="#A1A7B3"
+                tick={{ fill: "#A1A7B3", fontSize: 11 }}
                 tickLine={false}
               />
               <YAxis
                 yAxisId="traffic"
-                stroke="#88D4FE"
-                tick={{ fill: "#88D4FE", fontSize: 11 }}
+                stroke="#FFFFFF"
+                tick={{ fill: "#E5E7EB", fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
                 width={48}
@@ -84,8 +84,8 @@ export default function TrafficChart({ hourlyResults }) {
                 yAxisId="instances"
                 orientation="right"
                 allowDecimals={false}
-                stroke="#A6A9C5"
-                tick={{ fill: "#A6A9C5", fontSize: 11 }}
+                stroke="#A1A7B3"
+                tick={{ fill: "#A1A7B3", fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
                 width={36}
@@ -97,7 +97,7 @@ export default function TrafficChart({ hourlyResults }) {
                 type="monotone"
                 dataKey="traffic"
                 name="Actual Traffic (req/s)"
-                stroke="#88D4FE"
+                stroke="#FFFFFF"
                 strokeWidth={2}
                 dot={false}
               />
@@ -106,7 +106,7 @@ export default function TrafficChart({ hourlyResults }) {
                 type="stepAfter"
                 dataKey="requiredInstances"
                 name="Required Instances"
-                stroke="#38BDF8"
+                stroke="#A1A1AA"
                 strokeDasharray="4 4"
                 strokeWidth={2}
                 dot={false}

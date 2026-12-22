@@ -9,8 +9,8 @@ export default function FeatureCard({
   href,
 }) {
   return (
-    <section className="flex flex-col rounded-xl border border-border bg-surface p-6 transition-colors hover:border-border-subtle">
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/15 text-accent-light ring-1 ring-accent-light/20">
+    <section className="glass-panel flex flex-col rounded-xl p-6 transition-colors hover:border-border-subtle">
+      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/20 text-accent-light ring-1 ring-accent-light/25">
         <Icon className="h-5 w-5" />
       </div>
 
@@ -22,7 +22,7 @@ export default function FeatureCard({
       <div className="mt-5 pt-2">
         <Link
           href={href}
-          className="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent-light/40 hover:bg-accent/20"
+          className="liquid-glass-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-foreground"
         >
           <span>{buttonLabel}</span>
           <ArrowRight className="h-4 w-4 text-accent-light" />

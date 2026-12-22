@@ -73,14 +73,14 @@ export default function CostChart({ options, cheapestId }) {
               />
               <XAxis
                 dataKey="name"
-                stroke="#A6A9C5"
-                tick={{ fill: "#A6A9C5", fontSize: 12 }}
+                stroke="#A1A7B3"
+                tick={{ fill: "#A1A7B3", fontSize: 12 }}
                 tickLine={false}
-                axisLine={{ stroke: "rgba(255, 255, 255, 0.12)" }}
+                axisLine={{ stroke: "rgba(255, 255, 255, 0.14)" }}
               />
               <YAxis
-                stroke="#A6A9C5"
-                tick={{ fill: "#A6A9C5", fontSize: 12 }}
+                stroke="#A1A7B3"
+                tick={{ fill: "#A1A7B3", fontSize: 12 }}
                 tickFormatter={formatCompactINR}
                 tickLine={false}
                 axisLine={false}
@@ -88,13 +88,17 @@ export default function CostChart({ options, cheapestId }) {
               />
               <Tooltip
                 content={<CustomTooltip />}
-                cursor={{ fill: "rgba(136, 212, 254, 0.08)" }}
+                cursor={{ fill: "rgba(255, 255, 255, 0.06)" }}
               />
               <Bar dataKey="totalMonthlyCost" radius={[6, 6, 0, 0]} maxBarSize={56}>
                 {chartData.map((entry) => (
                   <Cell
                     key={entry.id}
-                    fill={entry.id === cheapestId ? "#88D4FE" : "#025CC1"}
+                    fill={
+                      entry.id === cheapestId
+                        ? "rgba(255, 255, 255, 0.92)"
+                        : "rgba(255, 255, 255, 0.32)"
+                    }
                   />
                 ))}
               </Bar>

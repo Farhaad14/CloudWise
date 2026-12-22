@@ -125,10 +125,12 @@ export default function NewScenarioButton({
         type="button"
         onClick={handleClick}
         className={cn(
-          "inline-flex items-center gap-2 rounded-lg text-sm font-medium transition-colors",
-          variant === "primary"
-            ? "bg-accent px-4 py-2.5 text-foreground shadow-sm hover:bg-accent/90"
-            : "border border-border-subtle bg-surface-elevated px-3.5 py-2 text-foreground hover:border-accent-light/40 hover:bg-accent/20"
+          "inline-flex items-center gap-2 text-sm font-medium transition-colors",
+          variant === "liquid"
+            ? "liquid-glass-cta rounded-full px-5 py-2.5 text-foreground"
+            : variant === "primary"
+              ? "rounded-lg bg-accent px-4 py-2.5 text-foreground shadow-sm hover:bg-accent/90"
+              : "rounded-lg border border-border-subtle bg-surface-elevated px-3.5 py-2 text-foreground hover:border-accent-light/40 hover:bg-accent/20"
         )}
       >
         <Plus className="h-4 w-4" />

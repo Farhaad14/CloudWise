@@ -68,14 +68,14 @@ export default function InstanceChart({ hourlyResults }) {
               />
               <XAxis
                 dataKey="hour"
-                stroke="#A6A9C5"
-                tick={{ fill: "#A6A9C5", fontSize: 11 }}
+                stroke="#A1A7B3"
+                tick={{ fill: "#A1A7B3", fontSize: 11 }}
                 tickLine={false}
               />
               <YAxis
                 allowDecimals={false}
-                stroke="#A6A9C5"
-                tick={{ fill: "#A6A9C5", fontSize: 11 }}
+                stroke="#A1A7B3"
+                tick={{ fill: "#A1A7B3", fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
                 width={38}
@@ -86,7 +86,7 @@ export default function InstanceChart({ hourlyResults }) {
                 type="stepAfter"
                 dataKey="fixedInstances"
                 name="Fixed Instances"
-                stroke="#94A3B8"
+                stroke="#71717A"
                 strokeWidth={2}
                 dot={false}
               />
@@ -94,7 +94,7 @@ export default function InstanceChart({ hourlyResults }) {
                 type="stepAfter"
                 dataKey="activeInstances"
                 name="Elastic Active Instances"
-                stroke="#88D4FE"
+                stroke="#FFFFFF"
                 strokeWidth={2.5}
                 dot={false}
               />
@@ -102,7 +102,7 @@ export default function InstanceChart({ hourlyResults }) {
                 type="stepAfter"
                 dataKey="requiredInstances"
                 name="Required Instances"
-                stroke="#38BDF8"
+                stroke="#D4D4D8"
                 strokeDasharray="4 4"
                 strokeWidth={2}
                 dot={false}
